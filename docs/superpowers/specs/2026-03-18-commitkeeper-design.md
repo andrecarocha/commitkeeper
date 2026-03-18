@@ -5,7 +5,8 @@
 A CLI tool that extracts action items from meeting transcripts (markdown), tracks them in SQLite, and surfaces overdue/stale commitments. Built for PMs and engineering managers who lose action items between meetings.
 
 **Distribution**: npm package (`npx commitkeeper`)
-**Minimum Node.js**: 18 LTS (required for `readline/promises`, modern ESM support, N-API for better-sqlite3)
+**Minimum Node.js**: 18 LTS (required for `readline/promises`, N-API for better-sqlite3)
+**Module system**: CommonJS (`"type": "commonjs"` in package.json) — better-sqlite3 is CJS, avoids ESM shim complexity
 
 ## Architecture
 
@@ -140,8 +141,8 @@ Regex patterns applied in order:
 
 | Pattern | Example | Confidence |
 |---------|---------|------------|
-| `[Name] will [verb]...` | "Victor will fix the billing bug" | 0.9 |
-| `[Name] to [verb]...` | "Daniella to follow up with legal" | 0.85 |
+| `[Name] will [verb]...` | "Victor will fix the billing bug" | 0.7 |
+| `[Name] to [verb]...` | "Daniella to follow up with legal" | 0.7 |
 | `Action item:` / `TODO:` / `AI:` | "AI: Andre to review PR" | 0.95 |
 | `- [ ] ...` (checkbox) | "- [ ] Deploy hotfix by Friday" | 0.9 |
 | `by [date]` / `before [day]` | deadline extraction, attached to nearest action | — |
@@ -149,25 +150,30 @@ Regex patterns applied in order:
 
 Owner resolution: matched names run through alias map from config.
 
+**False positive mitigation**: `[Name] will/to [verb]` patterns filter for action verbs only (fix, deploy, review, send, create, update, check, follow up, schedule, set up, etc.). Non-action matches like "Victor will be late" or "Send to Victor to review" are excluded. The lower confidence (0.7) also means these surface last in interactive mode.
+
 ### Claude Code Extractor
 
 Shells out to `claude -p` non-interactively. No API key needed — uses the user's Claude Code subscription.
 
 ```typescript
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+const execFileAsync = promisify(execFile);
+
 async function extract(content: string, filename: string): Promise<ExtractionResult[]> {
   const prompt = `Extract action items from this meeting transcript.
 Return ONLY a JSON array: [{"owner": "...", "action": "...", "deadline": "..." or null}]
-No markdown, no explanation.
+No markdown, no explanation.`;
 
-${content}`;
-
-  const result = execFileSync('claude', ['-p'], {
-    input: prompt,
+  const { stdout } = await execFileAsync('claude', ['-p', prompt], {
+    input: content,          // transcript passed via stdin
     encoding: 'utf-8',
+    maxBuffer: 10 * 1024 * 1024,
   });
 
   // Strip markdown fences if present
-  const cleaned = result.replace(/^```json?\n?/m, '').replace(/\n?```$/m, '');
+  const cleaned = stdout.replace(/^```json?\n?/m, '').replace(/\n?```$/m, '');
   return JSON.parse(cleaned).map(item => ({
     ...item,
     confidence: 0.85,
@@ -176,7 +182,10 @@ ${content}`;
 }
 ```
 
-Security: transcript passed via stdin (not shell-interpolated) to prevent command injection and avoid argument length limits.
+**Key details:**
+- Uses async `execFile` (not `execFileSync`) to avoid blocking the event loop during multi-file scans
+- Prompt passed as CLI argument, transcript content passed via stdin — keeps prompt separate from untrusted content
+- **File size limit**: Files >100KB are skipped with a warning ("File too large for LLM extraction. Use `--mode heuristic` or split the file."). This avoids hitting Claude Code's context window limits.
 
 Falls back gracefully if `claude` CLI isn't installed (error message suggesting `--mode heuristic`).
 
@@ -240,6 +249,8 @@ function fingerprint(item: ExtractionResult, sourceFile: string): string {
 
 Fingerprint stored on the item with a unique index. On insert, existing fingerprint → skip silently.
 
+**Manually-added items** (`commitkeeper add`): use `"manual"` as the source_file component in the fingerprint. This means two manual adds with the same owner+action are deduped, but a manual add and a scanned item with the same text are treated as separate entries.
+
 ## Interactive Scan
 
 When `commitkeeper scan "files/*.md" --interactive`:
@@ -265,7 +276,7 @@ Without `--interactive`, all items are auto-confirmed with a summary printed at 
 
 | Command | Core dependency | Flags |
 |---------|----------------|-------|
-| `scan [glob]` | extractor, deduplicator, store | `--interactive`, `--mode heuristic\|claude-code\|hybrid` (glob optional — falls back to config `scan.patterns`) |
+| `scan [glob]` | extractor, deduplicator, store | `--interactive`, `--mode heuristic\|claude-code\|hybrid`, `--force` (glob optional — falls back to config `scan.patterns`) |
 | `digest` | store queries | `--owner`, `--format table\|markdown` |
 | `list` | store.list() | `--status open\|done\|dropped\|snoozed\|overdue`, `--owner`, `--format table\|markdown` |
 | `add <action>` | store.insert() | `--owner` (required), `--due` |
@@ -324,7 +335,7 @@ digest:
   default_format: table # table | markdown
 ```
 
-`commitkeeper init` creates both `.commitkeeper/` directory and `.commitkeeper.yaml`.
+`commitkeeper init` creates both `.commitkeeper/` directory and `.commitkeeper.yaml`. It also appends `.commitkeeper/` to `.gitignore` (creating the file if needed) to prevent accidental commits of the SQLite database.
 
 Falls back to sensible defaults if no config file exists.
 
@@ -334,6 +345,20 @@ Falls back to sensible defaults if no config file exists.
 - If invoked with no argument, fall back to `scan.patterns` from config.
 - If no config and no argument → error: "Provide a glob pattern or configure `scan.patterns` in .commitkeeper.yaml"
 - `scan.exclude` patterns are always applied as negative filters.
+
+### File Change Tracking
+
+The scanner stores `mtime` (file modification time) for each scanned file in a `scanned_files` table:
+
+```sql
+CREATE TABLE scanned_files (
+  file_path TEXT PRIMARY KEY,
+  mtime_ms INTEGER NOT NULL,      -- file mtime in milliseconds
+  last_scanned TEXT NOT NULL      -- ISO datetime
+);
+```
+
+On re-scan, files whose `mtime` hasn't changed since `last_scanned` are skipped. This avoids redundant extraction (especially expensive for LLM mode). Use `scan --force` to bypass and re-scan all files.
 
 ## Error Handling
 
@@ -355,6 +380,8 @@ Falls back to sensible defaults if no config file exists.
 **Dev:**
 - `vitest` — test runner
 - `typescript` — compiler
+- `@types/better-sqlite3` — type definitions
+- `@types/js-yaml` — type definitions
 
 ## Testing Strategy
 
