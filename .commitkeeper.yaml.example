@@ -1,0 +1,13 @@
+scan:
+  patterns:
+    - "Granola/Transcripts/**/*.md"
+    - "Granola/Meetings/**/*.md"
+  exclude:
+    - "**/template.md"
+extraction:
+  mode: heuristic  # heuristic | claude-code | hybrid
+owners:
+  aliases: {}
+stale_threshold_days: 7
+digest:
+  default_format: table  # table | markdown
