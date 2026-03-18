@@ -5,6 +5,7 @@
 A CLI tool that extracts action items from meeting transcripts (markdown), tracks them in SQLite, and surfaces overdue/stale commitments. Built for PMs and engineering managers who lose action items between meetings.
 
 **Distribution**: npm package (`npx commitkeeper`)
+**Minimum Node.js**: 18 LTS (required for `readline/promises`, modern ESM support, N-API for better-sqlite3)
 
 ## Architecture
 
@@ -179,12 +180,33 @@ Security: transcript passed via stdin (not shell-interpolated) to prevent comman
 
 Falls back gracefully if `claude` CLI isn't installed (error message suggesting `--mode heuristic`).
 
+### Source Metadata Extraction
+
+`source_meeting` and `source_date` are parsed from the filename using a common pattern: `YYYY-MM-DD - Meeting Name[-transcript].md`.
+
+```typescript
+// "2026-03-17 - KE_SE War Room-transcript.md"
+// → source_date: "2026-03-17", source_meeting: "KE/SE War Room"
+function parseSourceMetadata(filename: string): { date: string | null; meeting: string | null } {
+  const match = filename.match(/^(\d{4}-\d{2}-\d{2})\s*-\s*(.+?)(-transcript)?\.md$/);
+  if (!match) return { date: null, meeting: null };
+  return {
+    date: match[1],
+    meeting: match[2].replace(/_/g, '/').trim(),
+  };
+}
+```
+
+Fallbacks:
+- If filename doesn't match the pattern: `source_date` = file modification date, `source_meeting` = filename without extension
+- `source_date` is critical because `dates.ts` uses it as anchor for relative deadline resolution. If null, falls back to today.
+
 ### Orchestrator
 
 `extractor.ts` reads `extraction.mode` from config:
 - `heuristic` — regex only
 - `claude-code` — Claude Code only
-- `hybrid` — runs both, merges via deduplicator
+- `hybrid` — runs both, merges via deduplicator. Since heuristic and Claude Code may phrase the same action differently, near-duplicates are possible. In hybrid mode, use `--interactive` to review and clean up. Without `--interactive`, both sets are saved and the user can manage duplicates manually via `drop`.
 
 ### Date Resolution
 
@@ -243,20 +265,30 @@ Without `--interactive`, all items are auto-confirmed with a summary printed at 
 
 | Command | Core dependency | Flags |
 |---------|----------------|-------|
-| `scan <glob>` | extractor, deduplicator, store | `--interactive`, `--mode heuristic\|claude-code\|hybrid` |
+| `scan [glob]` | extractor, deduplicator, store | `--interactive`, `--mode heuristic\|claude-code\|hybrid` (glob optional — falls back to config `scan.patterns`) |
 | `digest` | store queries | `--owner`, `--format table\|markdown` |
-| `list` | store.list() | `--status open\|done\|dropped\|snoozed\|overdue`, `--owner` |
+| `list` | store.list() | `--status open\|done\|dropped\|snoozed\|overdue`, `--owner`, `--format table\|markdown` |
 | `add <action>` | store.insert() | `--owner` (required), `--due` |
 | `done <id>` | store.update() | — |
 | `drop <id>` | store.update() | `--reason` |
-| `snooze <id>` | store.update() | `--until` (required) |
-| `report` | store queries + aggregation | `--period week\|month`, `--owner` |
+| `snooze <id>` | store.update() | `--until` (required). Sets status=snoozed, snoozed_until=date |
+| `report` | store queries + aggregation | `--period week\|month`, `--owner`, `--format table\|markdown` |
 | `init` | config | Creates `.commitkeeper/` + `.commitkeeper.yaml` |
 | `config set <key> <val>` | config | Dot-notation keys |
+| `config get <key>` | config | Print current value for key |
 
 **Global option**: `--db <path>` to override default DB location.
 
 **Note**: `list --status overdue` is a computed filter (status=open AND deadline < today), not a stored status value.
+
+### Snooze Behavior
+
+Snoozed items automatically transition back to `open` when `snoozed_until <= today`. This is computed on read — `digest`, `list`, and `report` treat expired-snooze items as open. The DB is updated lazily: when any query encounters an expired snooze, it updates the row (status→open, snoozed_until→null).
+
+### Report Period Boundaries
+
+- `--period week`: current ISO week (Monday 00:00 through Sunday 23:59)
+- `--period month`: current calendar month (1st through last day)
 
 ### Digest Sections (in order)
 
@@ -275,8 +307,16 @@ Groups by owner for the given period. Per owner: total items, completed, overdue
 File: `.commitkeeper.yaml` in cwd. Loaded via `js-yaml`. Looked up in cwd only (no walk-up).
 
 ```yaml
+scan:
+  patterns:                        # default globs when `scan` is run with no argument
+    - "Granola/Transcripts/**/*.md"
+    - "Granola/Meetings/**/*.md"
+  exclude:
+    - "**/template.md"
 extraction:
   mode: heuristic       # heuristic | claude-code | hybrid
+  # Note: SPEC's extraction.llm.provider/model keys are dropped.
+  # The LLM path uses `claude -p` directly — no API key or model selection needed.
 owners:
   aliases: {}
 stale_threshold_days: 7
@@ -287,6 +327,13 @@ digest:
 `commitkeeper init` creates both `.commitkeeper/` directory and `.commitkeeper.yaml`.
 
 Falls back to sensible defaults if no config file exists.
+
+### Scan Behavior
+
+- If `scan` is invoked with a glob argument, use that argument.
+- If invoked with no argument, fall back to `scan.patterns` from config.
+- If no config and no argument → error: "Provide a glob pattern or configure `scan.patterns` in .commitkeeper.yaml"
+- `scan.exclude` patterns are always applied as negative filters.
 
 ## Error Handling
 
