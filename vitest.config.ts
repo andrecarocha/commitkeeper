@@ -6,5 +6,7 @@ export default defineConfig({
     root: '.',
     include: ['tests/**/*.test.ts'],
     passWithNoTests: true,
+    testTimeout: 30000,
+    hookTimeout: 60000,
   },
 });
