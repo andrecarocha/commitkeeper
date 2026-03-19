@@ -36,22 +36,22 @@ describe('ClaudeCodeExtractor', () => {
   });
 
   it('parses clean JSON response', async () => {
-    mockExecFileSuccess('[{"owner":"Victor","action":"Fix billing bug","deadline":"2026-03-18"}]');
+    mockExecFileSuccess('[{"owner":"Alice","action":"Fix billing bug","deadline":"2026-03-18"}]');
     const results = await extractor.extract('transcript text', 'test.md');
     expect(results).toHaveLength(1);
-    expect(results[0].owner).toBe('Victor');
+    expect(results[0].owner).toBe('Alice');
     expect(results[0].confidence).toBe(0.85);
   });
 
   it('strips markdown fences from response', async () => {
-    mockExecFileSuccess('```json\n[{"owner":"Andre","action":"Deploy hotfix","deadline":null}]\n```');
+    mockExecFileSuccess('```json\n[{"owner":"Bob","action":"Deploy hotfix","deadline":null}]\n```');
     const results = await extractor.extract('transcript text', 'test.md');
     expect(results).toHaveLength(1);
-    expect(results[0].owner).toBe('Andre');
+    expect(results[0].owner).toBe('Bob');
   });
 
   it('strips "Here is the JSON:" preamble', async () => {
-    mockExecFileSuccess('Here is the JSON:\n[{"owner":"Andre","action":"Deploy","deadline":null}]');
+    mockExecFileSuccess('Here is the JSON:\n[{"owner":"Bob","action":"Deploy","deadline":null}]');
     const results = await extractor.extract('transcript text', 'test.md');
     expect(results).toHaveLength(1);
   });

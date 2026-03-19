@@ -28,9 +28,9 @@ describe('commitkeeper digest', () => {
 
   it('shows sectioned digest with items', () => {
     // Add items in different states
-    run('add "Overdue task" --owner Victor --due 2026-03-10');
-    run('add "Today task" --owner Andre --due ' + new Date().toISOString().slice(0, 10));
-    run('add "Stale task" --owner Daniella');
+    run('add "Overdue task" --owner Alice --due 2026-03-10');
+    run('add "Today task" --owner Bob --due ' + new Date().toISOString().slice(0, 10));
+    run('add "Stale task" --owner Carol');
 
     const output = run('digest');
     // Should have section headers
@@ -38,16 +38,16 @@ describe('commitkeeper digest', () => {
   }, 60000);
 
   it('filters by --owner', () => {
-    run('add "Victor task" --owner Victor --due 2026-03-10');
-    run('add "Andre task" --owner Andre --due 2026-03-10');
+    run('add "Alice task" --owner Alice --due 2026-03-10');
+    run('add "Bob task" --owner Bob --due 2026-03-10');
 
-    const output = run('digest --owner Victor');
-    expect(output).toContain('Victor');
-    expect(output).not.toContain('Andre');
+    const output = run('digest --owner Alice');
+    expect(output).toContain('Alice');
+    expect(output).not.toContain('Bob');
   }, 45000);
 
   it('supports --format markdown', () => {
-    run('add "Task" --owner Victor --due 2026-03-10');
+    run('add "Task" --owner Alice --due 2026-03-10');
     const output = run('digest --format markdown');
     // Markdown format should contain markdown markers
     expect(output).toContain('#');

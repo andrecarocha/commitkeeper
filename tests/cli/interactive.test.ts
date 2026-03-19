@@ -29,8 +29,8 @@ function createMockStreams(inputs: string[]) {
 }
 
 const sampleItems: ExtractionResult[] = [
-  { owner: 'Victor', action: 'Fix billing bug', deadline: '2026-03-18', confidence: 0.95, sourceContext: 'line 42' },
-  { owner: 'Andre', action: 'Deploy hotfix', deadline: null, confidence: 0.7, sourceContext: 'line 55' },
+  { owner: 'Alice', action: 'Fix billing bug', deadline: '2026-03-18', confidence: 0.95, sourceContext: 'line 42' },
+  { owner: 'Bob', action: 'Deploy hotfix', deadline: null, confidence: 0.7, sourceContext: 'line 55' },
 ];
 
 describe('interactiveReview', () => {
@@ -38,8 +38,8 @@ describe('interactiveReview', () => {
     const { input, output } = createMockStreams(['c', 'c']);
     const result = await interactiveReview(sampleItems, input, output);
     expect(result).toHaveLength(2);
-    expect(result[0].owner).toBe('Victor');
-    expect(result[1].owner).toBe('Andre');
+    expect(result[0].owner).toBe('Alice');
+    expect(result[1].owner).toBe('Bob');
   });
 
   it('discards items with "d"', async () => {
@@ -52,16 +52,16 @@ describe('interactiveReview', () => {
     const { input, output } = createMockStreams(['c', 'd']);
     const result = await interactiveReview(sampleItems, input, output);
     expect(result).toHaveLength(1);
-    expect(result[0].owner).toBe('Victor');
+    expect(result[0].owner).toBe('Alice');
   });
 
   it('sorts items by confidence descending', async () => {
     const { input, output, getOutput } = createMockStreams(['c', 'c']);
     await interactiveReview(sampleItems, input, output);
     const outputText = getOutput();
-    // Victor (0.95) should appear before Andre (0.7)
-    const victorPos = outputText.indexOf('Victor');
-    const andrePos = outputText.indexOf('Andre');
-    expect(victorPos).toBeLessThan(andrePos);
+    // Alice (0.95) should appear before Bob (0.7)
+    const alicePos = outputText.indexOf('Alice');
+    const bobPos = outputText.indexOf('Bob');
+    expect(alicePos).toBeLessThan(bobPos);
   });
 });

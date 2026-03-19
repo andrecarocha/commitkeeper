@@ -13,9 +13,9 @@ describe('commitkeeper list', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ck-list-'));
     run('init');
     // Add some items
-    run('add "Fix billing bug" --owner Victor --due 2026-03-15');
-    run('add "Deploy hotfix" --owner Andre --due 2026-03-20');
-    run('add "Follow up with legal" --owner Daniella');
+    run('add "Fix billing bug" --owner Alice --due 2026-03-15');
+    run('add "Deploy hotfix" --owner Bob --due 2026-03-20');
+    run('add "Follow up with legal" --owner Carol');
   }, 60000);
 
   afterEach(() => {
@@ -32,9 +32,9 @@ describe('commitkeeper list', () => {
 
   it('lists all items with no filters', () => {
     const output = run('list');
-    expect(output).toContain('Victor');
-    expect(output).toContain('Andre');
-    expect(output).toContain('Daniella');
+    expect(output).toContain('Alice');
+    expect(output).toContain('Bob');
+    expect(output).toContain('Carol');
   }, 30000);
 
   it('filters by --status open', () => {
@@ -45,9 +45,9 @@ describe('commitkeeper list', () => {
   }, 30000);
 
   it('filters by --owner', () => {
-    const output = run('list --owner Victor');
-    expect(output).toContain('Victor');
-    expect(output).not.toContain('Andre');
+    const output = run('list --owner Alice');
+    expect(output).toContain('Alice');
+    expect(output).not.toContain('Bob');
   }, 25000);
 
   it('supports --format markdown', () => {

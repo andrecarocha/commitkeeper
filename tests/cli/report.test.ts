@@ -13,9 +13,9 @@ describe('commitkeeper report', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ck-report-'));
     run('init');
     // Add items with different statuses
-    run('add "Task 1" --owner Victor --due 2026-03-10');
-    run('add "Task 2" --owner Victor --due 2026-03-20');
-    run('add "Task 3" --owner Andre --due 2026-03-15');
+    run('add "Task 1" --owner Alice --due 2026-03-10');
+    run('add "Task 2" --owner Alice --due 2026-03-20');
+    run('add "Task 3" --owner Bob --due 2026-03-15');
     run('done ck_001');
   }, 90000);
 
@@ -33,14 +33,14 @@ describe('commitkeeper report', () => {
 
   it('shows report grouped by owner', () => {
     const output = run('report --period month');
-    expect(output).toContain('Victor');
-    expect(output).toContain('Andre');
+    expect(output).toContain('Alice');
+    expect(output).toContain('Bob');
   }, 20000);
 
   it('filters by --owner', () => {
-    const output = run('report --period month --owner Victor');
-    expect(output).toContain('Victor');
-    expect(output).not.toContain('Andre');
+    const output = run('report --period month --owner Alice');
+    expect(output).toContain('Alice');
+    expect(output).not.toContain('Bob');
   }, 20000);
 
   it('supports --format markdown', () => {

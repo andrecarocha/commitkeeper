@@ -50,8 +50,8 @@ describe('CommitKeeper integration', () => {
 
     // 4. List
     const listOutput = run('list');
-    expect(listOutput).toContain('Victor');
-    expect(listOutput).toContain('Andre');
+    expect(listOutput).toContain('Alice');
+    expect(listOutput).toContain('Bob');
 
     // 5. Done first item
     const doneOutput = run('done ck_001');

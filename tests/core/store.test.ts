@@ -12,7 +12,7 @@ describe('Store', () => {
   describe('init', () => {
     it('creates items and scanned_files tables', () => {
       const item = store.insert({
-        owner: 'Victor',
+        owner: 'Alice',
         action: 'Fix billing bug',
         deadline: '2026-03-18',
         source_file: 'test.md',
@@ -50,7 +50,7 @@ describe('Store', () => {
   describe('CRUD', () => {
     it('inserts and retrieves by ID', () => {
       const item = store.insert({
-        owner: 'Andre', action: 'Deploy hotfix', deadline: '2026-03-20',
+        owner: 'Bob', action: 'Deploy hotfix', deadline: '2026-03-20',
         source_file: 'standup.md', source_meeting: 'Standup', source_date: '2026-03-18',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp_deploy', notes: '',
@@ -58,13 +58,13 @@ describe('Store', () => {
       });
       const retrieved = store.getById(item.id);
       expect(retrieved).not.toBeNull();
-      expect(retrieved!.owner).toBe('Andre');
+      expect(retrieved!.owner).toBe('Bob');
       expect(retrieved!.action).toBe('Deploy hotfix');
     });
 
     it('updates fields', () => {
       const item = store.insert({
-        owner: 'Victor', action: 'Fix bug', deadline: null,
+        owner: 'Alice', action: 'Fix bug', deadline: null,
         source_file: null, source_meeting: null, source_date: null,
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp_fix', notes: '',
@@ -95,7 +95,7 @@ describe('Store', () => {
     beforeEach(() => {
       // Item 1: overdue
       store.insert({
-        owner: 'Victor', action: 'Fix billing', deadline: '2026-03-15',
+        owner: 'Alice', action: 'Fix billing', deadline: '2026-03-15',
         source_file: 'a.md', source_meeting: 'A', source_date: '2026-03-14',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp1', notes: '',
@@ -103,7 +103,7 @@ describe('Store', () => {
       });
       // Item 2: due today (2026-03-18)
       store.insert({
-        owner: 'Andre', action: 'Deploy hotfix', deadline: '2026-03-18',
+        owner: 'Bob', action: 'Deploy hotfix', deadline: '2026-03-18',
         source_file: 'b.md', source_meeting: 'B', source_date: '2026-03-17',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp2', notes: '',
@@ -111,7 +111,7 @@ describe('Store', () => {
       });
       // Item 3: done
       store.insert({
-        owner: 'Victor', action: 'Write report', deadline: '2026-03-16',
+        owner: 'Alice', action: 'Write report', deadline: '2026-03-16',
         source_file: 'c.md', source_meeting: 'C', source_date: '2026-03-15',
         status: 'done', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp3', notes: '',
@@ -119,7 +119,7 @@ describe('Store', () => {
       });
       // Item 4: stale (no deadline, old)
       store.insert({
-        owner: 'Daniella', action: 'Follow up with legal', deadline: null,
+        owner: 'Carol', action: 'Follow up with legal', deadline: null,
         source_file: 'd.md', source_meeting: 'D', source_date: '2026-03-01',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp4', notes: '',
@@ -149,7 +149,7 @@ describe('Store', () => {
     it('getStale returns old items with no deadline', () => {
       const items = store.getStale(7, '2026-03-18');
       expect(items).toHaveLength(1);
-      expect(items[0].owner).toBe('Daniella');
+      expect(items[0].owner).toBe('Carol');
     });
 
     it('getRecentlyCompleted returns done items within days', () => {
@@ -166,7 +166,7 @@ describe('Store', () => {
     });
 
     it('list filters by owner', () => {
-      const items = store.list({ owner: 'Victor' });
+      const items = store.list({ owner: 'Alice' });
       expect(items).toHaveLength(2);
     });
 
@@ -180,7 +180,7 @@ describe('Store', () => {
   describe('snooze expiry', () => {
     it('expires snoozed items on query', () => {
       store.insert({
-        owner: 'Victor', action: 'Snoozed task', deadline: null,
+        owner: 'Alice', action: 'Snoozed task', deadline: null,
         source_file: null, source_meeting: null, source_date: null,
         status: 'snoozed', snoozed_until: '2026-03-17', drop_reason: null,
         fingerprint: 'fp_snooze', notes: '',

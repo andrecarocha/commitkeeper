@@ -6,7 +6,7 @@ import { ActionItem } from '../../src/core/types';
 
 const sampleItem: ActionItem = {
   id: 'ck_001',
-  owner: 'Victor',
+  owner: 'Alice',
   action: 'Fix billing bug',
   deadline: '2026-03-18',
   source_file: 'test.md',
@@ -25,7 +25,7 @@ describe('formatTable', () => {
   it('formats a list of items as a table', () => {
     const output = formatTable([sampleItem]);
     expect(output).toContain('ck_001');
-    expect(output).toContain('Victor');
+    expect(output).toContain('Alice');
     expect(output).toContain('Fix billing bug');
     expect(output).toContain('2026-03-18');
   });
@@ -40,7 +40,7 @@ describe('formatMarkdown', () => {
   it('formats items as markdown list', () => {
     const output = formatMarkdown([sampleItem]);
     expect(output).toContain('ck_001');
-    expect(output).toContain('Victor');
+    expect(output).toContain('Alice');
     expect(output).toContain('Fix billing bug');
   });
 

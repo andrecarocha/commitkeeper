@@ -10,47 +10,47 @@ describe('HeuristicExtractor', () => {
   describe('pattern: Action item / TODO / AI', () => {
     it('extracts "Action item: Name to verb..."', async () => {
       const results = await extractor.extract(
-        'Action item: Victor to fix 5 Urgent SLA-breaching tickets in QP Billing by March 18th.',
+        'Action item: Alice to fix 5 Urgent SLA-breaching tickets in QP Billing by March 18th.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Victor');
+      expect(results[0].owner).toBe('Alice');
       expect(results[0].confidence).toBe(0.95);
     });
 
     it('extracts "AI: Name to verb..."', async () => {
       const results = await extractor.extract(
-        'AI: Victor to update the status page before noon.',
+        'AI: Alice to update the status page before noon.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Victor');
+      expect(results[0].owner).toBe('Alice');
     });
 
     it('extracts "TODO: verb..." with owner after dash', async () => {
       const results = await extractor.extract(
-        'TODO: Review the new onboarding flow - Andre',
+        'TODO: Review the new onboarding flow - Bob',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
   });
 
   describe('pattern: checkbox', () => {
     it('extracts "- [ ] task - Owner"', async () => {
       const results = await extractor.extract(
-        '- [ ] Schedule post-mortem for Friday - Victor',
+        '- [ ] Schedule post-mortem for Friday - Alice',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Victor');
+      expect(results[0].owner).toBe('Alice');
       expect(results[0].confidence).toBe(0.9);
     });
 
     it('ignores checked boxes', async () => {
       const results = await extractor.extract(
-        '- [x] Already done task - Victor',
+        '- [x] Already done task - Alice',
         'test.md'
       );
       expect(results).toHaveLength(0);
@@ -60,26 +60,26 @@ describe('HeuristicExtractor', () => {
   describe('pattern: Name will/to verb', () => {
     it('extracts "Name will verb..."', async () => {
       const results = await extractor.extract(
-        'Daniella will follow up with legal about the compliance review.',
+        'Carol will follow up with legal about the compliance review.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Daniella');
+      expect(results[0].owner).toBe('Carol');
       expect(results[0].confidence).toBe(0.7);
     });
 
     it('extracts "Name to verb..."', async () => {
       const results = await extractor.extract(
-        'Andre to deploy the hotfix before end of week.',
+        'Bob to deploy the hotfix before end of week.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
 
     it('filters non-action verbs', async () => {
       const results = await extractor.extract(
-        'Victor will be late to the meeting.',
+        'Alice will be late to the meeting.',
         'test.md'
       );
       expect(results).toHaveLength(0);
@@ -89,21 +89,21 @@ describe('HeuristicExtractor', () => {
   describe("pattern: I'll / I'm going to", () => {
     it("extracts \"I'll verb...\" with speaker context", async () => {
       const results = await extractor.extract(
-        "I'll handle the migration scripts tomorrow. — Daniella",
+        "I'll handle the migration scripts tomorrow. — Carol",
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Daniella');
+      expect(results[0].owner).toBe('Carol');
       expect(results[0].confidence).toBe(0.7);
     });
 
     it("extracts \"I'm going to verb...\"", async () => {
       const results = await extractor.extract(
-        "I'm going to review the PR this afternoon. — Andre",
+        "I'm going to review the PR this afternoon. — Bob",
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
   });
 
@@ -115,23 +115,23 @@ describe('HeuristicExtractor', () => {
       const results = await extractor.extract(content, 'sample-transcript.md');
       expect(results.length).toBeGreaterThanOrEqual(4);
       const owners = results.map(r => r.owner);
-      expect(owners).toContain('Victor');
-      expect(owners).toContain('Daniella');
-      expect(owners).toContain('Andre');
+      expect(owners).toContain('Alice');
+      expect(owners).toContain('Carol');
+      expect(owners).toContain('Bob');
     });
   });
 
   describe('owner aliases', () => {
     it('resolves aliases to canonical name', async () => {
       const aliasExtractor = new HeuristicExtractor({
-        'Andre': ['Andre Rocha', 'AR'],
+        'Bob': ['Bob Smith', 'BS'],
       });
       const results = await aliasExtractor.extract(
-        'Andre Rocha will review the PR.',
+        'Bob Smith will review the PR.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
   });
 });

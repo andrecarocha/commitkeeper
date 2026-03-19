@@ -28,20 +28,20 @@ describe('item management commands', () => {
 
   // Test: add creates item
   it('add creates an item with correct fields', () => {
-    const output = run('add "Fix billing bug" --owner Victor --due 2026-03-20');
+    const output = run('add "Fix billing bug" --owner Alice --due 2026-03-20');
     expect(output).toContain('ck_001');
-    expect(output).toContain('Victor');
+    expect(output).toContain('Alice');
   }, 15000);
 
   // Test: add without --due sets null deadline
   it('add without --due creates item with no deadline', () => {
-    const output = run('add "Review PR" --owner Andre');
+    const output = run('add "Review PR" --owner Bob');
     expect(output).toContain('ck_001');
   }, 15000);
 
   // Test: done marks item complete
   it('done marks item as done', () => {
-    run('add "Task" --owner Victor');
+    run('add "Task" --owner Alice');
     const output = run('done ck_001');
     expect(output.toLowerCase()).toContain('done');
   }, 20000);
@@ -53,21 +53,21 @@ describe('item management commands', () => {
 
   // Test: drop marks item dropped with reason
   it('drop marks item as dropped', () => {
-    run('add "Task" --owner Victor');
+    run('add "Task" --owner Alice');
     const output = run('drop ck_001 --reason "Not needed"');
     expect(output.toLowerCase()).toContain('dropped');
   }, 20000);
 
   // Test: snooze sets snoozed status
   it('snooze sets snoozed status with date', () => {
-    run('add "Task" --owner Victor');
+    run('add "Task" --owner Alice');
     const output = run('snooze ck_001 --until 2026-03-25');
     expect(output.toLowerCase()).toContain('snoozed');
   }, 20000);
 
   // Test: snooze without --until errors
   it('snooze without --until shows error', () => {
-    run('add "Task" --owner Victor');
+    run('add "Task" --owner Alice');
     expect(() => run('snooze ck_001')).toThrow();
   }, 15000);
 });

@@ -39,11 +39,11 @@ stale_threshold_days: 14
     const yaml = `
 owners:
   aliases:
-    Andre: ["Andre Rocha", "AR"]
+    Bob: ["Bob Smith", "BS"]
 `;
     fs.writeFileSync(path.join(tmpDir, '.commitkeeper.yaml'), yaml);
     const config = loadConfig(tmpDir);
-    expect(config.owners.aliases['Andre']).toEqual(['Andre Rocha', 'AR']);
+    expect(config.owners.aliases['Bob']).toEqual(['Bob Smith', 'BS']);
     expect(config.scan.patterns).toEqual([]);
     expect(config.extraction.mode).toBe('heuristic');
   });
