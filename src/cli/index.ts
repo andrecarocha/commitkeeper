@@ -5,6 +5,7 @@ import { registerAddCommand } from './commands/add';
 import { registerDoneCommand } from './commands/done';
 import { registerDropCommand } from './commands/drop';
 import { registerSnoozeCommand } from './commands/snooze';
+import { registerListCommand } from './commands/list';
 
 const program = new Command();
 program
@@ -21,5 +22,6 @@ registerAddCommand(program);
 registerDoneCommand(program);
 registerDropCommand(program);
 registerSnoozeCommand(program);
+registerListCommand(program);
 
 program.parse(process.argv);
