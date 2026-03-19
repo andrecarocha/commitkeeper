@@ -141,16 +141,16 @@ Regex patterns applied in order:
 
 | Pattern | Example | Confidence |
 |---------|---------|------------|
-| `[Name] will [verb]...` | "Victor will fix the billing bug" | 0.7 |
-| `[Name] to [verb]...` | "Daniella to follow up with legal" | 0.7 |
-| `Action item:` / `TODO:` / `AI:` | "AI: Andre to review PR" | 0.95 |
+| `[Name] will [verb]...` | "Alice will fix the billing bug" | 0.7 |
+| `[Name] to [verb]...` | "Carol to follow up with legal" | 0.7 |
+| `Action item:` / `TODO:` / `AI:` | "AI: Bob to review PR" | 0.95 |
 | `- [ ] ...` (checkbox) | "- [ ] Deploy hotfix by Friday" | 0.9 |
 | `by [date]` / `before [day]` | deadline extraction, attached to nearest action | — |
 | `I'll ...` / `I'm going to ...` | "I'll handle the migration" | 0.7 |
 
 Owner resolution: matched names run through alias map from config.
 
-**False positive mitigation**: `[Name] will/to [verb]` patterns filter for action verbs only (fix, deploy, review, send, create, update, check, follow up, schedule, set up, etc.). Non-action matches like "Victor will be late" or "Send to Victor to review" are excluded. The lower confidence (0.7) also means these surface last in interactive mode.
+**False positive mitigation**: `[Name] will/to [verb]` patterns filter for action verbs only (fix, deploy, review, send, create, update, check, follow up, schedule, set up, etc.). Non-action matches like "Alice will be late" or "Send to Alice to review" are excluded. The lower confidence (0.7) also means these surface last in interactive mode.
 
 ### Claude Code Extractor
 
@@ -194,8 +194,8 @@ Falls back gracefully if `claude` CLI isn't installed (error message suggesting 
 `source_meeting` and `source_date` are parsed from the filename using a common pattern: `YYYY-MM-DD - Meeting Name[-transcript].md`.
 
 ```typescript
-// "2026-03-17 - KE_SE War Room-transcript.md"
-// → source_date: "2026-03-17", source_meeting: "KE/SE War Room"
+// "2026-03-17 - Weekly Team Sync-transcript.md"
+// → source_date: "2026-03-17", source_meeting: "Weekly Team Sync"
 function parseSourceMetadata(filename: string): { date: string | null; meeting: string | null } {
   const match = filename.match(/^(\d{4}-\d{2}-\d{2})\s*-\s*(.+?)(-transcript)?\.md$/);
   if (!match) return { date: null, meeting: null };
@@ -256,9 +256,9 @@ Fingerprint stored on the item with a unique index. On insert, existing fingerpr
 When `commitkeeper scan "files/*.md" --interactive`:
 
 ```
-Found 4 action items in "2026-03-17 - War Room.md"
+Found 4 action items in "2026-03-17 - Team Sync.md"
 
-[1/4] Victor → "Fix 5 Urgent SLA-breaching tickets" (due: 2026-03-18)
+[1/4] Alice → "Fix 5 Urgent SLA-breaching tickets" (due: 2026-03-18)
       confidence: 0.9 | source: line 42
       (c)onfirm  (e)dit  (d)iscard  ? _
 ```

@@ -10,7 +10,7 @@ const sampleItem: ActionItem = {
   action: 'Fix billing bug',
   deadline: '2026-03-18',
   source_file: 'test.md',
-  source_meeting: 'War Room',
+  source_meeting: 'Team Sync',
   source_date: '2026-03-17',
   status: 'open',
   snoozed_until: null,

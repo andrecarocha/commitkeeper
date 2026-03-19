@@ -4,9 +4,9 @@ import { parseSourceMetadata } from '../../src/core/extractor';
 
 describe('parseSourceMetadata', () => {
   it('parses standard filename', () => {
-    const result = parseSourceMetadata('2026-03-17 - KE_SE War Room-transcript.md');
+    const result = parseSourceMetadata('2026-03-17 - Weekly Team Sync-transcript.md');
     expect(result.date).toBe('2026-03-17');
-    expect(result.meeting).toBe('KE/SE War Room');
+    expect(result.meeting).toBe('Weekly Team Sync');
   });
 
   it('parses filename without -transcript suffix', () => {

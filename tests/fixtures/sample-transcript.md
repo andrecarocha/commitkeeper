@@ -1,19 +1,19 @@
-# 2026-03-17 - KE/SE War Room
+# 2026-03-17 - Weekly Team Sync
 
-**Attendees:** Victor, Andre, Daniella
+**Attendees:** Alice, Bob, Carol
 
 ## Discussion
 
-Victor mentioned that the billing dashboard is down for some users. Andre said he would look into it.
+Alice mentioned that the billing dashboard is down for some users. Bob said he would look into it.
 
-Action item: Victor to fix 5 Urgent SLA-breaching tickets in QP Billing by March 18th.
+Action item: Alice to fix 5 Urgent SLA-breaching tickets in Billing Module by March 18th.
 
-Daniella will follow up with legal about the compliance review.
+Carol will follow up with legal about the compliance review.
 
-Andre to deploy the hotfix before end of week.
+Bob to deploy the hotfix before end of week.
 
-TODO: Review the new onboarding flow - Andre
+TODO: Review the new onboarding flow - Bob
 
-- [ ] Schedule post-mortem for Friday - Victor
+- [ ] Schedule post-mortem for Friday - Alice
 
-I'll handle the migration scripts tomorrow. — Daniella
+I'll handle the migration scripts tomorrow. — Carol

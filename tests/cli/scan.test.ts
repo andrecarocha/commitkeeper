@@ -33,7 +33,7 @@ describe('commitkeeper scan', () => {
     fs.mkdirSync(meetingsDir);
     fs.copyFileSync(
       path.join(fixturesDir, 'sample-transcript.md'),
-      path.join(meetingsDir, '2026-03-17 - KE_SE War Room-transcript.md')
+      path.join(meetingsDir, '2026-03-17 - Weekly Team Sync-transcript.md')
     );
 
     const output = run(`scan "${meetingsDir}/*.md"`);
@@ -49,7 +49,7 @@ describe('commitkeeper scan', () => {
     fs.mkdirSync(meetingsDir);
     fs.copyFileSync(
       path.join(fixturesDir, 'sample-transcript.md'),
-      path.join(meetingsDir, '2026-03-17 - War Room.md')
+      path.join(meetingsDir, '2026-03-17 - Team Sync.md')
     );
 
     run(`scan "${meetingsDir}/*.md"`);
@@ -63,7 +63,7 @@ describe('commitkeeper scan', () => {
     fs.mkdirSync(meetingsDir);
     fs.copyFileSync(
       path.join(fixturesDir, 'sample-transcript.md'),
-      path.join(meetingsDir, '2026-03-17 - War Room.md')
+      path.join(meetingsDir, '2026-03-17 - Team Sync.md')
     );
 
     run(`scan "${meetingsDir}/*.md"`);
@@ -81,7 +81,7 @@ describe('commitkeeper scan', () => {
     fs.mkdirSync(meetingsDir);
     fs.copyFileSync(
       path.join(fixturesDir, 'sample-transcript.md'),
-      path.join(meetingsDir, '2026-03-17 - War Room.md')
+      path.join(meetingsDir, '2026-03-17 - Team Sync.md')
     );
     fs.copyFileSync(
       path.join(fixturesDir, 'sample-standup.md'),
@@ -101,7 +101,7 @@ describe('commitkeeper scan', () => {
     fs.mkdirSync(meetingsDir);
     fs.copyFileSync(
       path.join(fixturesDir, 'sample-transcript.md'),
-      path.join(meetingsDir, '2026-03-17 - War Room.md')
+      path.join(meetingsDir, '2026-03-17 - Team Sync.md')
     );
     // Write config with patterns
     const configYaml = `scan:\n  patterns:\n    - "meetings/**/*.md"\nextraction:\n  mode: heuristic\n`;

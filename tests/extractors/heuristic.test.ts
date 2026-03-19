@@ -10,7 +10,7 @@ describe('HeuristicExtractor', () => {
   describe('pattern: Action item / TODO / AI', () => {
     it('extracts "Action item: Name to verb..."', async () => {
       const results = await extractor.extract(
-        'Action item: Alice to fix 5 Urgent SLA-breaching tickets in QP Billing by March 18th.',
+        'Action item: Alice to fix 5 Urgent SLA-breaching tickets in Billing Module by March 18th.',
         'test.md'
       );
       expect(results).toHaveLength(1);

@@ -37,7 +37,7 @@ describe('CommitKeeper integration', () => {
     fs.mkdirSync(meetingsDir);
     fs.copyFileSync(
       path.join(fixturesDir, 'sample-transcript.md'),
-      path.join(meetingsDir, '2026-03-17 - KE_SE War Room-transcript.md')
+      path.join(meetingsDir, '2026-03-17 - Weekly Team Sync-transcript.md')
     );
 
     // 3. Scan

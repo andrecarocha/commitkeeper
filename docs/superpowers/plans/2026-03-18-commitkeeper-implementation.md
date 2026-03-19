@@ -55,7 +55,7 @@
 - [ ] **Step 1: Initialize npm project and install dependencies**
 
 ```bash
-cd /Users/nuvemshop/git/commitkeeper-claude
+cd commitkeeper-claude
 npm init -y
 npm install commander better-sqlite3 chalk js-yaml glob
 npm install -D typescript vitest tsx @types/better-sqlite3 @types/js-yaml @types/node
@@ -155,42 +155,42 @@ digest:
 
 Create `tests/fixtures/sample-transcript.md`:
 ```markdown
-# 2026-03-17 - KE/SE War Room
+# 2026-03-17 - Weekly Team Sync
 
-**Attendees:** Victor, Andre, Daniella
+**Attendees:** Alice, Bob, Carol
 
 ## Discussion
 
-Victor mentioned that the billing dashboard is down for some users. Andre said he would look into it.
+Alice mentioned that the billing dashboard is down for some users. Bob said he would look into it.
 
-Action item: Victor to fix 5 Urgent SLA-breaching tickets in QP Billing by March 18th.
+Action item: Alice to fix 5 Urgent SLA-breaching tickets in Billing Module by March 18th.
 
-Daniella will follow up with legal about the compliance review.
+Carol will follow up with legal about the compliance review.
 
-Andre to deploy the hotfix before end of week.
+Bob to deploy the hotfix before end of week.
 
-TODO: Review the new onboarding flow - Andre
+TODO: Review the new onboarding flow - Bob
 
-- [ ] Schedule post-mortem for Friday - Victor
+- [ ] Schedule post-mortem for Friday - Alice
 
-I'll handle the migration scripts tomorrow. — Daniella
+I'll handle the migration scripts tomorrow. — Carol
 ```
 
 Create `tests/fixtures/sample-standup.md`:
 ```markdown
 # 2026-03-18 - Engineering Standup
 
-**Attendees:** Andre, Victor
+**Attendees:** Bob, Alice
 
 ## Updates
 
-Andre: Finished the API refactor yesterday. Will review PR #423 today.
+Bob: Finished the API refactor yesterday. Will review PR #423 today.
 
-Victor: Still working on billing fix. Andre to help with the database migration by Wednesday.
+Alice: Still working on billing fix. Bob to help with the database migration by Wednesday.
 
-AI: Victor to update the status page before noon.
+AI: Alice to update the status page before noon.
 
-- [ ] Andre to write tests for the new endpoint
+- [ ] Bob to write tests for the new endpoint
 ```
 
 - [ ] **Step 8: Create src/core/types.ts with all shared types**
@@ -322,11 +322,11 @@ stale_threshold_days: 14
     const yaml = `
 owners:
   aliases:
-    Andre: ["Andre Rocha", "AR"]
+    Bob: ["Bob Smith", "BS"]
 `;
     fs.writeFileSync(path.join(tmpDir, '.commitkeeper.yaml'), yaml);
     const config = loadConfig(tmpDir);
-    expect(config.owners.aliases['Andre']).toEqual(['Andre Rocha', 'AR']);
+    expect(config.owners.aliases['Bob']).toEqual(['Bob Smith', 'BS']);
     expect(config.scan.patterns).toEqual([]);
     expect(config.extraction.mode).toBe('heuristic');
   });
@@ -460,11 +460,11 @@ describe('Store', () => {
       // init already called in beforeEach
       // inserting should work without error
       const item = store.insert({
-        owner: 'Victor',
+        owner: 'Alice',
         action: 'Fix billing bug',
         deadline: '2026-03-18',
         source_file: 'test.md',
-        source_meeting: 'War Room',
+        source_meeting: 'Team Sync',
         source_date: '2026-03-17',
         status: 'open',
         snoozed_until: null,
@@ -498,7 +498,7 @@ describe('Store', () => {
   describe('CRUD', () => {
     it('inserts and retrieves by ID', () => {
       const item = store.insert({
-        owner: 'Andre', action: 'Deploy hotfix', deadline: '2026-03-20',
+        owner: 'Bob', action: 'Deploy hotfix', deadline: '2026-03-20',
         source_file: 'standup.md', source_meeting: 'Standup', source_date: '2026-03-18',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp_deploy', notes: '',
@@ -506,13 +506,13 @@ describe('Store', () => {
       });
       const retrieved = store.getById(item.id);
       expect(retrieved).not.toBeNull();
-      expect(retrieved!.owner).toBe('Andre');
+      expect(retrieved!.owner).toBe('Bob');
       expect(retrieved!.action).toBe('Deploy hotfix');
     });
 
     it('updates fields', () => {
       const item = store.insert({
-        owner: 'Victor', action: 'Fix bug', deadline: null,
+        owner: 'Alice', action: 'Fix bug', deadline: null,
         source_file: null, source_meeting: null, source_date: null,
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp_fix', notes: '',
@@ -543,7 +543,7 @@ describe('Store', () => {
     beforeEach(() => {
       // Item 1: overdue
       store.insert({
-        owner: 'Victor', action: 'Fix billing', deadline: '2026-03-15',
+        owner: 'Alice', action: 'Fix billing', deadline: '2026-03-15',
         source_file: 'a.md', source_meeting: 'A', source_date: '2026-03-14',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp1', notes: '',
@@ -551,7 +551,7 @@ describe('Store', () => {
       });
       // Item 2: due today (2026-03-18)
       store.insert({
-        owner: 'Andre', action: 'Deploy hotfix', deadline: '2026-03-18',
+        owner: 'Bob', action: 'Deploy hotfix', deadline: '2026-03-18',
         source_file: 'b.md', source_meeting: 'B', source_date: '2026-03-17',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp2', notes: '',
@@ -559,7 +559,7 @@ describe('Store', () => {
       });
       // Item 3: done
       store.insert({
-        owner: 'Victor', action: 'Write report', deadline: '2026-03-16',
+        owner: 'Alice', action: 'Write report', deadline: '2026-03-16',
         source_file: 'c.md', source_meeting: 'C', source_date: '2026-03-15',
         status: 'done', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp3', notes: '',
@@ -567,7 +567,7 @@ describe('Store', () => {
       });
       // Item 4: stale (no deadline, old)
       store.insert({
-        owner: 'Daniella', action: 'Follow up with legal', deadline: null,
+        owner: 'Carol', action: 'Follow up with legal', deadline: null,
         source_file: 'd.md', source_meeting: 'D', source_date: '2026-03-01',
         status: 'open', snoozed_until: null, drop_reason: null,
         fingerprint: 'fp4', notes: '',
@@ -598,7 +598,7 @@ describe('Store', () => {
     it('getStale returns old items with no deadline', () => {
       const items = store.getStale(7, '2026-03-18');
       expect(items).toHaveLength(1);
-      expect(items[0].owner).toBe('Daniella');
+      expect(items[0].owner).toBe('Carol');
     });
 
     it('getRecentlyCompleted returns done items within days', () => {
@@ -615,7 +615,7 @@ describe('Store', () => {
     });
 
     it('list filters by owner', () => {
-      const items = store.list({ owner: 'Victor' });
+      const items = store.list({ owner: 'Alice' });
       expect(items).toHaveLength(2);
     });
 
@@ -629,7 +629,7 @@ describe('Store', () => {
   describe('snooze expiry', () => {
     it('expires snoozed items on query', () => {
       store.insert({
-        owner: 'Victor', action: 'Snoozed task', deadline: null,
+        owner: 'Alice', action: 'Snoozed task', deadline: null,
         source_file: null, source_meeting: null, source_date: null,
         status: 'snoozed', snoozed_until: '2026-03-17', drop_reason: null,
         fingerprint: 'fp_snooze', notes: '',
@@ -865,7 +865,7 @@ import { fingerprint, normalize, shouldInsert } from '../../src/core/deduplicato
 
 describe('normalize', () => {
   it('lowercases and trims', () => {
-    expect(normalize('  Victor  ')).toBe('victor');
+    expect(normalize('  Alice  ')).toBe('victor');
   });
 
   it('collapses whitespace', () => {
@@ -879,31 +879,31 @@ describe('normalize', () => {
 
 describe('fingerprint', () => {
   it('generates consistent hash', () => {
-    const fp1 = fingerprint({ owner: 'Victor', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
-    const fp2 = fingerprint({ owner: 'Victor', action: 'Fix bug', deadline: null, confidence: 0.5, sourceContext: 'different' }, 'test.md');
+    const fp1 = fingerprint({ owner: 'Alice', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
+    const fp2 = fingerprint({ owner: 'Alice', action: 'Fix bug', deadline: null, confidence: 0.5, sourceContext: 'different' }, 'test.md');
     expect(fp1).toBe(fp2); // confidence and sourceContext don't affect fingerprint
   });
 
   it('differs for different owners', () => {
-    const fp1 = fingerprint({ owner: 'Victor', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
-    const fp2 = fingerprint({ owner: 'Andre', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
+    const fp1 = fingerprint({ owner: 'Alice', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
+    const fp2 = fingerprint({ owner: 'Bob', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
     expect(fp1).not.toBe(fp2);
   });
 
   it('differs for different source files', () => {
-    const fp1 = fingerprint({ owner: 'Victor', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'a.md');
-    const fp2 = fingerprint({ owner: 'Victor', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'b.md');
+    const fp1 = fingerprint({ owner: 'Alice', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'a.md');
+    const fp2 = fingerprint({ owner: 'Alice', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'b.md');
     expect(fp1).not.toBe(fp2);
   });
 
   it('is case-insensitive', () => {
-    const fp1 = fingerprint({ owner: 'Victor', action: 'Fix Bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
+    const fp1 = fingerprint({ owner: 'Alice', action: 'Fix Bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
     const fp2 = fingerprint({ owner: 'victor', action: 'fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
     expect(fp1).toBe(fp2);
   });
 
   it('uses "manual" for null source file', () => {
-    const fp = fingerprint({ owner: 'Victor', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, null);
+    const fp = fingerprint({ owner: 'Alice', action: 'Fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, null);
     expect(fp).toBeTruthy();
     expect(fp.length).toBe(16);
   });
@@ -974,47 +974,47 @@ describe('HeuristicExtractor', () => {
   describe('pattern: Action item / TODO / AI', () => {
     it('extracts "Action item: Name to verb..."', async () => {
       const results = await extractor.extract(
-        'Action item: Victor to fix 5 Urgent SLA-breaching tickets in QP Billing by March 18th.',
+        'Action item: Alice to fix 5 Urgent SLA-breaching tickets in Billing Module by March 18th.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Victor');
+      expect(results[0].owner).toBe('Alice');
       expect(results[0].confidence).toBe(0.95);
     });
 
     it('extracts "AI: Name to verb..."', async () => {
       const results = await extractor.extract(
-        'AI: Victor to update the status page before noon.',
+        'AI: Alice to update the status page before noon.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Victor');
+      expect(results[0].owner).toBe('Alice');
     });
 
     it('extracts "TODO: verb..."', async () => {
       const results = await extractor.extract(
-        'TODO: Review the new onboarding flow - Andre',
+        'TODO: Review the new onboarding flow - Bob',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
   });
 
   describe('pattern: checkbox', () => {
     it('extracts "- [ ] task - Owner"', async () => {
       const results = await extractor.extract(
-        '- [ ] Schedule post-mortem for Friday - Victor',
+        '- [ ] Schedule post-mortem for Friday - Alice',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Victor');
+      expect(results[0].owner).toBe('Alice');
       expect(results[0].confidence).toBe(0.9);
     });
 
     it('ignores checked boxes', async () => {
       const results = await extractor.extract(
-        '- [x] Already done task - Victor',
+        '- [x] Already done task - Alice',
         'test.md'
       );
       expect(results).toHaveLength(0);
@@ -1024,26 +1024,26 @@ describe('HeuristicExtractor', () => {
   describe('pattern: Name will/to verb', () => {
     it('extracts "Name will verb..."', async () => {
       const results = await extractor.extract(
-        'Daniella will follow up with legal about the compliance review.',
+        'Carol will follow up with legal about the compliance review.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Daniella');
+      expect(results[0].owner).toBe('Carol');
       expect(results[0].confidence).toBe(0.7);
     });
 
     it('extracts "Name to verb..."', async () => {
       const results = await extractor.extract(
-        'Andre to deploy the hotfix before end of week.',
+        'Bob to deploy the hotfix before end of week.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
 
     it('filters non-action verbs', async () => {
       const results = await extractor.extract(
-        'Victor will be late to the meeting.',
+        'Alice will be late to the meeting.',
         'test.md'
       );
       expect(results).toHaveLength(0);
@@ -1053,21 +1053,21 @@ describe('HeuristicExtractor', () => {
   describe('pattern: I\'ll / I\'m going to', () => {
     it('extracts "I\'ll verb..." with speaker context', async () => {
       const results = await extractor.extract(
-        "I'll handle the migration scripts tomorrow. — Daniella",
+        "I'll handle the migration scripts tomorrow. — Carol",
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Daniella');
+      expect(results[0].owner).toBe('Carol');
       expect(results[0].confidence).toBe(0.7);
     });
 
     it('extracts "I\'m going to verb..."', async () => {
       const results = await extractor.extract(
-        "I'm going to review the PR this afternoon. — Andre",
+        "I'm going to review the PR this afternoon. — Bob",
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
   });
 
@@ -1079,23 +1079,23 @@ describe('HeuristicExtractor', () => {
       const results = await extractor.extract(content, 'sample-transcript.md');
       expect(results.length).toBeGreaterThanOrEqual(4);
       const owners = results.map(r => r.owner);
-      expect(owners).toContain('Victor');
-      expect(owners).toContain('Daniella');
-      expect(owners).toContain('Andre');
+      expect(owners).toContain('Alice');
+      expect(owners).toContain('Carol');
+      expect(owners).toContain('Bob');
     });
   });
 
   describe('owner aliases', () => {
     it('resolves aliases to canonical name', async () => {
       const aliasExtractor = new HeuristicExtractor({
-        'Andre': ['Andre Rocha', 'AR'],
+        'Bob': ['Bob Smith', 'BS'],
       });
       const results = await aliasExtractor.extract(
-        'Andre Rocha will review the PR.',
+        'Bob Smith will review the PR.',
         'test.md'
       );
       expect(results).toHaveLength(1);
-      expect(results[0].owner).toBe('Andre');
+      expect(results[0].owner).toBe('Bob');
     });
   });
 });
@@ -1179,22 +1179,22 @@ describe('ClaudeCodeExtractor', () => {
   const extractor = new ClaudeCodeExtractor();
 
   it('parses clean JSON response', async () => {
-    mockExecFile('[{"owner":"Victor","action":"Fix billing bug","deadline":"2026-03-18"}]');
+    mockExecFile('[{"owner":"Alice","action":"Fix billing bug","deadline":"2026-03-18"}]');
     const results = await extractor.extract('transcript text', 'test.md');
     expect(results).toHaveLength(1);
-    expect(results[0].owner).toBe('Victor');
+    expect(results[0].owner).toBe('Alice');
     expect(results[0].confidence).toBe(0.85);
   });
 
   it('strips markdown fences from response', async () => {
-    mockExecFile('```json\n[{"owner":"Andre","action":"Deploy hotfix","deadline":null}]\n```');
+    mockExecFile('```json\n[{"owner":"Bob","action":"Deploy hotfix","deadline":null}]\n```');
     const results = await extractor.extract('transcript text', 'test.md');
     expect(results).toHaveLength(1);
-    expect(results[0].owner).toBe('Andre');
+    expect(results[0].owner).toBe('Bob');
   });
 
   it('strips "Here is the JSON:" preamble', async () => {
-    mockExecFile('Here is the JSON:\n[{"owner":"Andre","action":"Deploy","deadline":null}]');
+    mockExecFile('Here is the JSON:\n[{"owner":"Bob","action":"Deploy","deadline":null}]');
     const results = await extractor.extract('transcript text', 'test.md');
     expect(results).toHaveLength(1);
   });
@@ -1267,9 +1267,9 @@ import { parseSourceMetadata } from '../../src/core/extractor';
 
 describe('parseSourceMetadata', () => {
   it('parses standard filename', () => {
-    const result = parseSourceMetadata('2026-03-17 - KE_SE War Room-transcript.md');
+    const result = parseSourceMetadata('2026-03-17 - Weekly Team Sync-transcript.md');
     expect(result.date).toBe('2026-03-17');
-    expect(result.meeting).toBe('KE/SE War Room');
+    expect(result.meeting).toBe('Weekly Team Sync');
   });
 
   it('parses filename without -transcript suffix', () => {
@@ -1370,11 +1370,11 @@ import { ActionItem } from '../../src/core/types';
 
 const sampleItem: ActionItem = {
   id: 'ck_001',
-  owner: 'Victor',
+  owner: 'Alice',
   action: 'Fix billing bug',
   deadline: '2026-03-18',
   source_file: 'test.md',
-  source_meeting: 'War Room',
+  source_meeting: 'Team Sync',
   source_date: '2026-03-17',
   status: 'open',
   snoozed_until: null,
@@ -1389,7 +1389,7 @@ describe('formatTable', () => {
   it('formats a list of items as a table', () => {
     const output = formatTable([sampleItem]);
     expect(output).toContain('ck_001');
-    expect(output).toContain('Victor');
+    expect(output).toContain('Alice');
     expect(output).toContain('Fix billing bug');
     expect(output).toContain('2026-03-18');
   });
@@ -1404,7 +1404,7 @@ describe('formatMarkdown', () => {
   it('formats items as markdown list', () => {
     const output = formatMarkdown([sampleItem]);
     expect(output).toContain('- **ck_001**');
-    expect(output).toContain('Victor');
+    expect(output).toContain('Alice');
     expect(output).toContain('Fix billing bug');
   });
 
@@ -1430,7 +1430,7 @@ npx vitest run tests/cli/output.test.ts
 
 `src/cli/output/markdown.ts`:
 - `formatMarkdown(items: ActionItem[]): string` — pipe-friendly markdown list
-- Format: `- **ck_001** | Victor | Fix billing bug | due: 2026-03-18 | open`
+- Format: `- **ck_001** | Alice | Fix billing bug | due: 2026-03-18 | open`
 
 - [ ] **Step 4: Run tests to verify they pass**
 
@@ -1558,8 +1558,8 @@ Test all four commands in one file. For each command:
 - Verify DB state and output
 
 Key test cases:
-- `add "Fix bug" --owner Victor --due 2026-03-20` → item in DB with correct fields
-- `add "Fix bug" --owner Victor` (no --due) → deadline is null
+- `add "Fix bug" --owner Alice --due 2026-03-20` → item in DB with correct fields
+- `add "Fix bug" --owner Alice` (no --due) → deadline is null
 - `done ck_001` → status changes to done
 - `done ck_999` → error "Item ck_999 not found"
 - `drop ck_001 --reason "Not needed"` → status dropped, drop_reason set
@@ -1612,7 +1612,7 @@ git commit -m "feat: add item management commands (add, done, drop, snooze)"
 Test cases:
 - `list` with no filters → shows all items
 - `list --status open` → filters correctly
-- `list --owner Victor` → filters correctly
+- `list --owner Alice` → filters correctly
 - `list --status overdue` → shows computed overdue items
 - `list --format markdown` → outputs markdown
 - `list` on empty DB → "No items found"
@@ -1644,7 +1644,7 @@ git commit -m "feat: add list command with status/owner filtering"
 
 Test cases:
 - Digest with mixed items → sections in correct order (overdue, due today, due this week, stale, recently completed)
-- `digest --owner Victor` → only Victor's items
+- `digest --owner Alice` → only Alice's items
 - `digest --format markdown` → markdown output
 - Empty DB → "No items to show"
 
@@ -1722,7 +1722,7 @@ git commit -m "feat: add scan command with extraction, dedup, and file tracking"
 Test cases:
 - `report --period week` → groups by owner for current ISO week
 - `report --period month` → groups by owner for current month
-- `report --owner Victor` → single owner
+- `report --owner Alice` → single owner
 - Report shows: total, completed, overdue, completion rate per owner
 - `--format markdown` → markdown output
 

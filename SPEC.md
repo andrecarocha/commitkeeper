@@ -19,7 +19,7 @@ A standalone CLI that parses meeting transcripts (markdown), extracts action ite
 
 ### 1. Extract Action Items from Transcripts
 - Parse markdown meeting notes/transcripts
-- Use heuristics + optional LLM to identify commitments (e.g., "I'll do X by Friday", "Andre to follow up with...")
+- Use heuristics + optional LLM to identify commitments (e.g., "I'll do X by Friday", "Bob to follow up with...")
 - Extract: **owner**, **action**, **deadline** (if mentioned), **source** (file + meeting name + date)
 - Support glob patterns for batch processing (e.g., `commitkeeper scan "meetings/2026-03-*.md"`)
 
@@ -27,7 +27,7 @@ A standalone CLI that parses meeting transcripts (markdown), extracts action ite
 - Store extracted items in a local database (SQLite or YAML)
 - Each item has: id, owner, action, deadline, source_file, source_date, status (open/done/dropped), created_at, updated_at
 - Deduplicate across scans (same action from same meeting = one item)
-- Manual add: `commitkeeper add "Deploy billing fix" --owner "Victor" --due 2026-03-20`
+- Manual add: `commitkeeper add "Deploy billing fix" --owner "Alice" --due 2026-03-20`
 
 ### 3. Daily Digest
 - `commitkeeper digest` — show today's view:
@@ -36,14 +36,14 @@ A standalone CLI that parses meeting transcripts (markdown), extracts action ite
   - Due this week
   - Stale (no deadline, open > 7 days)
   - Recently completed
-- Filterable by owner: `commitkeeper digest --owner "Daniella"`
+- Filterable by owner: `commitkeeper digest --owner "Carol"`
 - Output as markdown (pipe-friendly) or terminal table
 
 ### 4. Status Management
 - `commitkeeper done <id>` — mark complete
 - `commitkeeper drop <id>` — mark dropped (with optional reason)
 - `commitkeeper snooze <id> --until 2026-03-25` — defer
-- `commitkeeper list --status open --owner "Andre"` — filtered view
+- `commitkeeper list --status open --owner "Bob"` — filtered view
 
 ### 5. Reporting
 - `commitkeeper report --period week` — weekly summary by owner
@@ -78,23 +78,23 @@ commitkeeper scan "meetings/" --interactive
 
 # Show daily digest
 commitkeeper digest
-commitkeeper digest --owner "Andre"
+commitkeeper digest --owner "Bob"
 commitkeeper digest --format markdown
 
 # List all tracked items
 commitkeeper list
 commitkeeper list --status open
-commitkeeper list --owner "Victor" --status overdue
+commitkeeper list --owner "Alice" --status overdue
 
 # Manage items
-commitkeeper add "Review PR #423" --owner "Andre" --due 2026-03-20
+commitkeeper add "Review PR #423" --owner "Bob" --due 2026-03-20
 commitkeeper done <id>
 commitkeeper drop <id> --reason "No longer relevant"
 commitkeeper snooze <id> --until 2026-03-25
 
 # Reports
 commitkeeper report --period week
-commitkeeper report --period month --owner "Daniella"
+commitkeeper report --period month --owner "Carol"
 
 # Config
 commitkeeper init  # create .commitkeeper.yaml in current dir
@@ -108,11 +108,11 @@ commitkeeper config set llm.provider openai
 # .commitkeeper/items.db (SQLite)
 items:
   - id: ck_001
-    owner: "Victor"
-    action: "Fix 5 Urgent SLA-breaching tickets in QP Billing"
+    owner: "Alice"
+    action: "Fix 5 Urgent SLA-breaching tickets in Billing Module"
     deadline: "2026-03-18"
-    source_file: "Granola/Transcripts/2026-03-17 - KE_SE War Room-transcript.md"
-    source_meeting: "KE/SE War Room"
+    source_file: "Granola/Transcripts/2026-03-17 - Weekly Team Sync-transcript.md"
+    source_meeting: "Weekly Team Sync"
     source_date: "2026-03-17"
     status: open  # open | done | dropped | snoozed
     snoozed_until: null
@@ -140,9 +140,9 @@ extraction:
 
 owners:
   aliases:
-    "Andre": ["Andre Rocha", "andré", "AR"]
-    "Daniella": ["Daniella Orika", "daniella"]
-    "Victor": ["Victor", "vic"]
+    "Alice": ["Alice Johnson", "AJ"]
+    "Bob": ["Bob Smith", "bob"]
+    "Carol": ["Carol Lee", "CL"]
 
 stale_threshold_days: 7
 digest:
