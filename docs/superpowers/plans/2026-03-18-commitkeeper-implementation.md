@@ -865,7 +865,7 @@ import { fingerprint, normalize, shouldInsert } from '../../src/core/deduplicato
 
 describe('normalize', () => {
   it('lowercases and trims', () => {
-    expect(normalize('  Alice  ')).toBe('victor');
+    expect(normalize('  Alice  ')).toBe('alice');
   });
 
   it('collapses whitespace', () => {
@@ -898,7 +898,7 @@ describe('fingerprint', () => {
 
   it('is case-insensitive', () => {
     const fp1 = fingerprint({ owner: 'Alice', action: 'Fix Bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
-    const fp2 = fingerprint({ owner: 'victor', action: 'fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
+    const fp2 = fingerprint({ owner: 'alice', action: 'fix bug', deadline: null, confidence: 0.9, sourceContext: '' }, 'test.md');
     expect(fp1).toBe(fp2);
   });
 
