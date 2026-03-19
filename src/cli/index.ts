@@ -9,6 +9,7 @@ import { registerListCommand } from './commands/list';
 import { registerDigestCommand } from './commands/digest';
 import { registerScanCommand } from './commands/scan';
 import { registerReportCommand } from './commands/report';
+import { registerConfigCommand } from './commands/config';
 
 const program = new Command();
 program
@@ -29,5 +30,6 @@ registerListCommand(program);
 registerDigestCommand(program);
 registerScanCommand(program);
 registerReportCommand(program);
+registerConfigCommand(program);
 
 program.parse(process.argv);
