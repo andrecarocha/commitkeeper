@@ -20,7 +20,7 @@ export function loadConfig(dir: string): Config {
   const raw = fs.readFileSync(configPath, 'utf-8');
   const parsed = yaml.load(raw) as Partial<Config> | null;
   if (!parsed) return { ...DEFAULT_CONFIG };
-  return deepMerge(DEFAULT_CONFIG, parsed) as Config;
+  return deepMerge(DEFAULT_CONFIG as unknown as Record<string, unknown>, parsed as unknown as Record<string, unknown>) as unknown as Config;
 }
 
 export function saveConfig(dir: string, config: Config): void {
