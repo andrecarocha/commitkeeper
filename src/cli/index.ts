@@ -1,7 +1,10 @@
 // src/cli/index.ts
 import { Command } from 'commander';
 import { registerInitCommand } from './commands/init';
-// Future: import and register all other commands
+import { registerAddCommand } from './commands/add';
+import { registerDoneCommand } from './commands/done';
+import { registerDropCommand } from './commands/drop';
+import { registerSnoozeCommand } from './commands/snooze';
 
 const program = new Command();
 program
@@ -14,6 +17,9 @@ program.option('--db <path>', 'Override database path');
 
 // Register commands
 registerInitCommand(program);
-// Future commands will be registered here
+registerAddCommand(program);
+registerDoneCommand(program);
+registerDropCommand(program);
+registerSnoozeCommand(program);
 
 program.parse(process.argv);
