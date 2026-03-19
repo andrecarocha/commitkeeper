@@ -7,6 +7,7 @@ import { loadConfig } from '../../config';
 import { createExtractor, parseSourceMetadata } from '../../core/extractor';
 import { fingerprint } from '../../core/deduplicator';
 import { resolveDate } from '../../core/dates';
+import { interactiveReview } from '../interactive';
 import type { Config } from '../../core/types';
 
 export function registerScanCommand(program: Command): void {
@@ -56,11 +57,6 @@ export function registerScanCommand(program: Command): void {
         return;
       }
 
-      if (options.interactive) {
-        console.log('Interactive mode not yet implemented.');
-        return;
-      }
-
       const store = openStore(program);
       const extractor = createExtractor(config);
 
@@ -81,7 +77,12 @@ export function registerScanCommand(program: Command): void {
 
         const content = fs.readFileSync(file, 'utf-8');
         const sourceMeta = parseSourceMetadata(file);
-        const results = await extractor.extract(content, file);
+        let results = await extractor.extract(content, file);
+
+        // In interactive mode, let the user confirm/edit/discard each item
+        if (options.interactive) {
+          results = await interactiveReview(results);
+        }
 
         let addedInFile = 0;
         let skippedInFile = 0;
