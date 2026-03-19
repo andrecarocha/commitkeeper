@@ -7,7 +7,13 @@ const ACTION_VERBS = new Set([
   'finish', 'submit', 'address', 'resolve', 'coordinate', 'arrange',
   'organize', 'draft', 'share', 'discuss', 'contact', 'email', 'call',
   'meet', 'assign', 'delegate', 'prioritize', 'monitor', 'track', 'report',
-  'document', 'analyze', 'help',
+  'document', 'analyze', 'help', 'verify', 'confirm', 'ensure', 'add',
+  'remove', 'move', 'clean', 'merge', 'push', 'pull', 'release', 'ship',
+  'launch', 'run', 'execute', 'plan', 'design', 'research', 'explore',
+  'audit', 'assess', 'evaluate', 'onboard', 'integrate', 'connect',
+  'sync', 'align', 'clarify', 'define', 'scope', 'estimate', 'approve',
+  'sign', 'request', 'escalate', 'notify', 'inform', 'present', 'demo',
+  'provide', 'deliver', 'transfer', 'migrate', 'archive', 'backup',
 ]);
 
 function isActionVerb(word: string): boolean {
@@ -54,10 +60,21 @@ export class HeuristicExtractor implements Extractor {
   async extract(content: string, filename: string): Promise<ExtractionResult[]> {
     const lines = content.split('\n');
     const results: ExtractionResult[] = [];
+    let inActionSection = false;
 
     for (const line of lines) {
       const trimmed = line.trim();
       if (!trimmed) continue;
+
+      // Track if we're inside an "Action Items" section (boosts confidence)
+      if (/^#{1,4}\s.*action\s*items?/i.test(trimmed)) {
+        inActionSection = true;
+        continue;
+      }
+      if (/^#{1,4}\s/.test(trimmed)) {
+        inActionSection = false;
+        continue;
+      }
 
       let result: ExtractionResult | null = null;
 
@@ -68,8 +85,13 @@ export class HeuristicExtractor implements Extractor {
       if (!result) result = this.matchImGoingTo(trimmed);
       if (!result) result = this.matchNameWill(trimmed);
       if (!result) result = this.matchNameTo(trimmed);
+      // Inside action item sections, also match ownerless bullets starting with action verbs
+      if (!result && inActionSection) result = this.matchActionBullet(trimmed);
 
       if (result) {
+        if (inActionSection && result.confidence < 0.9) {
+          result.confidence = 0.85; // boost confidence for items in action sections
+        }
         result.owner = this.resolveAlias(result.owner);
         results.push(result);
       }
@@ -78,8 +100,29 @@ export class HeuristicExtractor implements Extractor {
     return results;
   }
 
+  private matchActionBullet(line: string): ExtractionResult | null {
+    // Match "- Follow up on X" or "- Create Y dashboard" etc. in action sections
+    const match = line.match(/^[-*]\s+([A-Z][a-z]+)\s+(.*)/);
+    if (!match) return null;
+
+    const firstWord = match[1].toLowerCase();
+    if (!isActionVerb(firstWord)) return null;
+
+    const action = `${match[1]} ${match[2]}`.trim();
+    // Try to find an owner mentioned with "with Name" or "for Name"
+    const withMatch = line.match(/(?:with|for)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s*$/);
+
+    return {
+      owner: withMatch ? withMatch[1] : 'Unassigned',
+      action,
+      deadline: extractDeadline(line),
+      confidence: 0.6,
+      sourceContext: line,
+    };
+  }
+
   private matchActionItem(line: string): ExtractionResult | null {
-    const match = line.match(/^(?:action\s+item|ai|todo)\s*:\s*(.+)$/i);
+    const match = line.match(/^(?:[-*]\s+)?(?:action\s+item|ai|todo)\s*:\s*(.+)$/i);
     if (!match) return null;
 
     const body = match[1];
@@ -128,7 +171,7 @@ export class HeuristicExtractor implements Extractor {
   }
 
   private matchNameWill(line: string): ExtractionResult | null {
-    const match = line.match(/^([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+will\s+(\w+)\s*(.*)/);
+    const match = line.match(/^(?:[-*]\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+will\s+(\w+)\s*(.*)/);
     if (!match) return null;
 
     const [, name, verb, rest] = match;
@@ -146,7 +189,7 @@ export class HeuristicExtractor implements Extractor {
   }
 
   private matchNameTo(line: string): ExtractionResult | null {
-    const match = line.match(/^([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+to\s+(\w+)\s*(.*)/);
+    const match = line.match(/^(?:[-*]\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+to\s+(\w+)\s*(.*)/);
     if (!match) return null;
 
     const [, name, verb, rest] = match;
